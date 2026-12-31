@@ -1,35 +1,54 @@
-import { useEffect, useState } from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import Layout from "./components/Layout";
+import ProtectedRoute from "./components/ProtectedRoute";
+import HomePage from "./pages/HomePage";
+import PostDetailPage from "./pages/PostDetailPage";
+import EditorPage from "./pages/EditorPage";
+import MyPostsPage from "./pages/MyPostsPage";
+import AuthPage from "./pages/AuthPage";
 
 function App() {
-    const [connected, setConnected] = useState(false);
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/posts/:id" element={<PostDetailPage />} />
+            <Route path="/auth" element={<AuthPage />} />
 
-    useEffect(() => {
-        fetch("/api/health")
-            .then(response => response.json())
-            .then(data => {
-                setConnected(data.ok);
-            })
-            .catch(() => {
-                setConnected(false);
-            });
-    }, []);
+            <Route
+              path="/editor"
+              element={
+                <ProtectedRoute>
+                  <EditorPage key="new" />
+                </ProtectedRoute>
+              }
+            />
 
-    return (
-        <div>
-            <nav>
-                <h2>BlogCraft</h2>
+            <Route
+              path="/editor/:id"
+              element={
+                <ProtectedRoute>
+                  <EditorPage key="edit" />
+                </ProtectedRoute>
+              }
+            />
 
-                <span style={{
-                    color: connected ? "green" : "red"
-                }}>
-                    {connected ? "● API Connected" : "● API Disconnected"}
-                </span>
-            </nav>
-
-            <h1>Welcome to BlogCraft</h1>
-            <p>Your blogging platform.</p>
-        </div>
-    );
+            <Route
+              path="/my-posts"
+              element={
+                <ProtectedRoute>
+                  <MyPostsPage />
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </Layout>
+      </AuthProvider>
+    </BrowserRouter>
+  );
 }
 
 export default App;
